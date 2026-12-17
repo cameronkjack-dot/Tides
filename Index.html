@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Drimnin Sea</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1c2430;--mute:#6b7685;--line:#e3e7ec;--accent:#3d6b99;--warn:#b4512f}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,-apple-system,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:70px}
+header{padding:18px 16px 6px}
+header h1{margin:0;font-size:20px;font-weight:600}
+header p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.tab{display:none;padding:8px 14px}
+.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.card h2{margin:0 0 8px;font-size:15px;font-weight:600}
+#map{height:62vh;border-radius:14px;border:1px solid var(--line)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:12px 4px;font-size:13px;color:var(--mute)}
+nav button.on{color:var(--accent);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.seg button{border:0;background:#fff;padding:7px 14px;font-size:13px;color:var(--mute)}
+.seg button.on{background:var(--accent);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;font-size:12px}
+.big{font-size:26px;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row .card{flex:1;min-width:130px;margin:6px 0}
+.mute{color:var(--mute);font-size:13px}
+.warn{color:var(--warn);font-weight:600}
+.fc h3{margin:12px 0 2px;font-size:13px;color:var(--mute);font-weight:500}
+.fc dt{font-size:12px;color:var(--mute);margin-top:6px}
+.fc dd{margin:0;font-size:14px}
+canvas{width:100%;height:230px}
+</style>
+</head>
+<body>
+<header><h1>Drimnin</h1><p>Sound of Mull &middot; tides, sea and weather</p></header>
+
+<section id="tab-map" class="tab on"><div id="map"></div></section>
+
+<section id="tab-tides" class="tab">
+<div class="card"><h2>Tide height, next 4 days</h2>
+<div class="seg"><button id="vChart" class="on">Chart</button><button id="vTable">Table</button></div>
+<div id="tideChart"><canvas id="cv"></canvas></div>
+<div id="tideTable" style="display:none"></div>
+<p class="mute">Modelled sea level from Open-Meteo. Smooth and approximate, so treat high and low times as a guide only. Check official tables before going out.</p></div>
+</section>
+
+<section id="tab-weather" class="tab">
+<div id="now" class="row"></div>
+<div class="card"><h2>Next 24 hours</h2><div class="seg"><button id="wChart" class="on">Chart</button><button id="wTable">Table</button></div>
+<div id="wxChart"><canvas id="cw"></canvas></div><div id="wxTable" style="display:none"></div></div>
+<div class="card fc"><h2>Met Office inshore waters</h2><div id="met" class="mute">Loading&hellip;</div></div>
+</section>
+
+<nav><button data-t="map" class="on">Map</button><button data-t="tides">Tides</button><button data-t="weather">Weather</button></nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const LAT=56.6406, LON=-5.8070;
